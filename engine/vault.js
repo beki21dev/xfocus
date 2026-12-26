@@ -60,7 +60,7 @@
     var acts = (d.forgot.length ? btn('Rescue forgotten (' + Math.min(N, d.forgot.length) + ')', 'forgot') : '') +
       (d.fading.length + d.holding.length ? btn('Keep alive (' + Math.min(N, d.fading.length + d.holding.length) + ')', 'keep') : '') +
       (d.untested.length ? btn('Test untested (' + Math.min(N, d.untested.length) + ')', 'fresh') : '') +
-      (SE.final && SE.final.arena ? btn('50-question mock', 'mock') : '');
+      (SE.final && SE.final.arena ? btn('Daily tasks and 50-question mock', 'mock') : '');
     var list = d.groups.slice(0, 15).map(function (g) {
       return '<button class="ins-item" data-fv="read" data-key="' + esc(g.key) + '"><span class="ins-num">' + g.n + '</span><span class="ins-itemtext"><b>' +
         esc(g.title) + '</b><em>' + esc(g.course) + '</em></span><i aria-hidden="true">›</i></button>';

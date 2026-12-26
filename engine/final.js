@@ -120,12 +120,30 @@ function todayHtml() {
 }
 function open() {
   H.halt(); load(); H.scr('final');
-  var last = F.hist.slice(-6).map(function (x) { return x.s + '/' + x.n; }).join(' → ');
-  A.innerHTML = '<div class="hd"><h1 class="hero">50-question mock</h1><p class="mut">Three options each, from your ticked courses, ' + F.mt + ' minutes, answers shown at the end.</p>' +
-    '<div class="chips">' + [40, 50, 60, 90].map(function (m) { return B(m + ' min', 'mt', { m: m }, F.mt === m ? '' : 'g s'); }).join(' ') + '</div>' +
-    '<div class="go">' + B('Start mock', 'mock') + '<button class="btn g" data-fv="open">← Final</button></div>' +
-    (last ? '<p class="mut">Last scores: ' + last + '</p>' : '') + '</div>';
-  window.scrollTo(0, 0);
+  var now = Date.now(), ph = phase(), e = exTs(), bc = byCourse(), ids = Object.keys(bc);
+  var seen = POOL.filter(st).length, due = POOL.filter(function (c) { return st(c) && st(c).due <= now; }).length, kill = POOL.filter(isKiller).length;
+  var pj = project(now), pe = e > now ? project(e) : null, last = F.hist.slice(-3), avg = last.length ? last.reduce(function (a, x) { return a + x.s; }, 0) / last.length : null;
+  var enough = seen >= Math.min(30, POOL.length) && seen > 0;
+  var ready = enough && last.length >= 3 && last.every(function (x) { return x.n === 50 && x.s >= 47; }) && pj >= 47;
+  var h = '<div class="hd"><div class="eyebrow">Final Arena · ' + ids.length + ' of ' + Object.keys(PA).length + ' courses in scope · ' + POOL.length + ' questions</div>' +
+    '<h1 class="hero">' + ( !enough ? 'Building evidence' : pj >= 47 ? 'High estimated recall' : 'Estimated ' + pj.toFixed(0) + ' / 50') + '</h1>' +
+    '<div class="banner ' + (ready ? 'ok' : '') + '">' + (!enough ? 'Complete at least ' + Math.min(30, POOL.length) + ' distinct questions to see an initial estimate. Take full mocks to validate readiness.' : ready ? 'READY: last 3 mocks average ' + avg.toFixed(1) + '/50 and projection ' + pj.toFixed(0) + '. Keep it fresh, do not add noise.' : 'Not ready yet. Target: three mocks in a row at 47+/50 and projection 47+. ' + (avg != null ? 'Last 3 mocks: ' + avg.toFixed(1) + '/50.' : 'No mock taken yet.')) + '</div>' +
+    '<p class="mut"><b>' + ph.t + '</b>' + (ph.d != null ? ' ' + Math.ceil(ph.d) + ' day(s) left.' : '') + (enough && pe != null ? ' Model estimate at exam date ~' + pe.toFixed(0) + '/50.' : '') + '</p>' +
+    todayHtml() +
+    '<div class="go">' + B('50-question final mock', 'mock', {}, 'g') + B('Weakest 25', 'weak', {}, 'g') + '</div>' +
+    '<div class="card exbox"><div><b>⏱ Daily time</b><small>Mission length. Mock length: ' + F.mt + ' min.</small></div><div class="chips">' + [20, 45, 90, 120].map(function (m) { return B(m + ' min', 'min', { m: m }, F.min === m ? '' : 'g s'); }).join(' ') + ' ' + [40, 50, 60, 90].map(function (m) { return B('mock ' + m, 'mt', { m: m }, F.mt === m ? '' : 'g s'); }).join(' ') + '</div></div>';
+  var off = Object.keys(PA).filter(function (id) { return F.sc[id] === 0; });
+  h += '<h3 class="lh">Courses in scope (' + ids.length + ') · weakest first</h3><p class="mut">Practice covers only what you have learned. Add a pack when you finish a course; switch a course off to leave it out.</p><div class="lst">' + ids.map(function (id) {
+    var cs = bc[id], sn = cs.filter(st), rr = sn.length ? sn.reduce(function (a, c) { return a + retr(c, now); }, 0) / sn.length : 0, ex = cs.reduce(function (a, c) { return a + pc(c, now); }, 0) / cs.length;
+    return { id: id, t: cs[0].title, cov: sn.length / cs.length, rr: rr, ex: ex, n: cs.length };
+  }).sort(function (a, b) { return a.ex - b.ex; }).map(function (x) {
+    return '<div class="card"><span><b>' + esc(x.t) + (F.cur === x.id ? ' ★' : '') + '</b><small>seen ' + pct(x.cov) + '% · recall ' + pct(x.rr) + '% · ' + x.n + ' Q · ~' + (x.ex * 50).toFixed(0) + '/50</small></span><span class="chips"><button class="btn g s" data-fx="course" data-id="' + esc(x.id) + '">Drill</button><button class="btn g s" data-fx="cur" data-id="' + esc(x.id) + '">' + (F.cur === x.id ? 'Learning now' : 'Set now') + '</button><button class="btn g s" data-fx="scope" data-id="' + esc(x.id) + '">Off</button></span></div>';
+  }).join('') + off.map(function (id) { return '<div class="card"><span><b>' + esc(PA[id].title) + '</b><small>out of scope</small></span><button class="btn g s" data-fx="scope" data-id="' + esc(id) + '">Turn on</button></div>'; }).join('') + '</div>';
+  var cl = ['Guess', 'Think so', 'Sure'].map(function (n, i) { var c = F.cal[i]; return n + ' ' + (c[0] ? pct(c[1] / c[0]) + '% (' + c[0] + ')' : 'no data'); }).join(' · ');
+  h += '<p class="mut">Calibration, how often you were right when you said: ' + cl + '. Trust "Sure" only if it is near 95%.' + (F.el[0] ? ' Elimination: your crossed-out option was truly wrong ' + pct(1 - F.el[1] / F.el[0]) + '% of the time.' : '') + '</p>' +
+    '<p class="mut">Seen ' + seen + '/' + POOL.length + ' · due ' + due + ' · mocks: ' + (F.hist.slice(-6).map(function (x) { return x.s; }).join(' → ') || 'none') + ' · days done: ' + F.days.length + '</p>' +
+    '<details class="fb"><summary><b>Exam-day routine</b></summary><p class="mut">1. Read the question and predict the answer BEFORE reading options. 2. Cross out the option you can prove wrong. 3. Watch NOT / EXCEPT and always / never / only. 4. Flag doubts, finish, come back. 5. Change an answer only for a concrete reason you can say out loud. 6. Sleep the night before.</p></details></div>';
+  A.innerHTML = h; window.scrollTo(0, 0);
 }
 
 /* ---------- practice runner (one card at a time, feedback on all 3 options) ---------- */
@@ -185,7 +203,7 @@ function done() {
   var f = S.log, n = f.length, r = f.filter(function (x) { return x.ok; }).length;
   if (S.o.mission) { var t = today(); if (F.days.indexOf(t) < 0) F.days.push(t); save(); }
   mark(S.o.task);
-  A.innerHTML = '<div class="hd"><h1 class="hero">' + r + ' / ' + n + '</h1><p class="mut">' + esc(S.title) + ' · ' + pct(r / Math.max(n, 1)) + '% · lucky guesses ' + f.filter(function (x) { return x.ok && x.cv === 0; }).length + ' · confident errors ' + f.filter(function (x) { return !x.ok && x.cv === 2; }).length + '</p><div class="go">' + B('Back', 'home') + '</div></div>';
+  A.innerHTML = '<div class="hd"><h1 class="hero">' + r + ' / ' + n + '</h1><p class="mut">' + esc(S.title) + ' · ' + pct(r / Math.max(n, 1)) + '% · lucky guesses ' + f.filter(function (x) { return x.ok && x.cv === 0; }).length + ' · confident errors ' + f.filter(function (x) { return !x.ok && x.cv === 2; }).length + '</p><div class="go">' + B('Final Arena', 'home') + '</div></div>';
   S = null;
 }
 
@@ -234,7 +252,7 @@ function mDone() {
     '<h3 class="lh">Missed (' + miss.length + ')</h3>' + miss.map(function (m) {
       var nb = m.pk ? neighbours(m.c, m.pk)[0] : null;
       return '<div class="fb no"><b>' + esc(m.c.q.q) + '</b><div class="mut">You: ' + esc(m.pk || 'no answer') + '</div><div class="mut">Correct: <b>' + esc(m.c.q.a) + '</b></div>' + (m.c.q.why ? '<div class="mut">' + esc(m.c.q.why) + '</div>' : '') + (nb ? '<div class="mut">⇄ Your pick answers: ' + esc(nb.q.q.slice(0, 120)) + '</div>' : '') + '</div>';
-    }).join('') + '<div class="go">' + B('Drill my misses', 'drillmiss', { k: miss.map(function (m) { return m.c.k; }).join(',') }) + B('Back', 'home', {}, 'g') + '</div></div>';
+    }).join('') + '<div class="go">' + B('Drill my misses', 'drillmiss', { k: miss.map(function (m) { return m.c.k; }).join(',') }) + B('Final Arena', 'home', {}, 'g') + '</div></div>';
   A.innerHTML = h; window.scrollTo(0, 0);
 }
 
