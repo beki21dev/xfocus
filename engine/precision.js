@@ -46,7 +46,7 @@
     var due = items.filter(function (x) { return x.state && x.state.due <= now; }).length;
     var fresh = items.filter(function (x) { return !x.state || !x.state.n; }).length;
     var weak = items.filter(function (x) { return x.state && (x.state.hc || x.state.l >= 2) && x.state.k < 3; }).length;
-    shell('<div class="sa-kicker">Study Arena · Focused learning</div><h1 class="hero">Precision session</h1>' +
+    shell('<div class="sa-kicker">X · Focused learning</div><h1 class="hero">Precision session</h1>' +
       '<p class="sa-lead">Spend your study time on the concepts most likely to benefit from another attempt.</p>' +
       '<div class="sa-stats"><div><b>' + due + '</b><small>Due reviews</small></div><div><b>' + weak +
       '</b><small>Persistent errors</small></div><div><b>' + fresh + '</b><small>New questions</small></div></div>' +

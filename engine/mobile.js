@@ -27,7 +27,7 @@
       ['backup', 'Backup', 'Export or restore progress'],
       ['settings', 'Advanced settings', 'Study options']
     ];
-    app.innerHTML = '<div class="mobile-more"><div class="mh-eyebrow">Study Arena</div><h1>More</h1>' +
+    app.innerHTML = '<div class="mobile-more"><div class="mh-eyebrow">X</div><h1>More</h1>' +
       '<details class="mm-appearance"' + (appearanceOpen ? ' open' : '') + '><summary>Appearance</summary><div class="mm-segments">' +
       [['light','Light'],['dark','Dark'],['auto','Auto']].map(function (x) {
         return '<button data-act="themeset" data-th="' + x[0] + '" aria-pressed="' + (th === x[0]) + '">' + x[1] + '</button>';

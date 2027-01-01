@@ -636,7 +636,7 @@ function home() {
   var ms = missionSet(0);
   var nxt = z.unread[0], due = ms.total, rd = L.filter(function (l) { return P.rd[l.id]; }).length;
   scr('home'); autoSnap();
-  var mobile = '<section class="mobile-home"><div class="mh-brand"><span class="mh-mark">S</span><span>Study Arena</span></div>' +
+  var mobile = '<section class="mobile-home"><div class="mh-brand"><span class="mh-mark">X</span><span>X</span></div>' +
     '<div class="mh-hero"><div class="mh-eyebrow">Your study session</div><h1>Make 30 minutes count.</h1>' +
     '<p>Focused recall, one question at a time.</p><button class="mh-start" data-sa="quick30">Start 30 min <span aria-hidden="true">→</span></button></div>' +
     '<button class="mh-today" data-act="final">Revise everything so far <span aria-hidden="true">→</span></button>' +
